@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🎨 Changed
 
+- 🧹 Nginx artifact cleanup now previews by default (also `--dry-run`), is registered in the unified launcher and requires Linux root, an interactive confirmation and exact safe file identities before removal. Historical build directories are report-only; the upgrade script no longer removes old workspaces by age. Manifests, service backups and the latest three backups per class are preserved. / Nginx 构建清理默认预览，编译目录只报告，明确确认后才清理符合规则的日志与备份。
+
 - New certificate issuance defaults to ECDSA P-384 for both DNS verification paths. Use `--keylength ec-256` to opt out; existing renewals keep their key type.
 
 - Rebranded the toolbox interface and bilingual project materials as **ShellBento**. Existing repository links, script names, and JSON/TSV output stay compatible.

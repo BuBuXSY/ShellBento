@@ -7,7 +7,8 @@ setup() {
 @test "toolbox lists every shell tool without executing it" {
     run "$REPO_ROOT/shell_tools.sh" --list
     [ "$status" -eq 0 ]
-    [ "${#lines[@]}" -eq 23 ]
+    [ "${#lines[@]}" -eq 24 ]
+    [[ "$output" == *"nginx_build_gc.sh"* ]]
     [[ "$output" == *"install_cert.sh"* ]]
     [[ "$output" == *"system_health_snapshot.sh"* ]]
     [[ "$output" == *"platform_check.sh"* ]]
