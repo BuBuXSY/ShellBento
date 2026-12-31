@@ -29,23 +29,23 @@ SCRIPTS=(
     nginx_access_analyzer.sh search_ip.sh server_security_audit.sh
     server_status_report.sh shell_tools_lint.sh ssl_cert_monitor.sh
     system_config_backup.sh system_health_snapshot.sh platform_check.sh cleanup_junk.sh update_Country.sh update_frp.sh
-    server_benchmark.sh router_diagnostics.sh shell_security_scan.sh system_self_heal.sh remote_inspection.sh
+    server_benchmark.sh router_diagnostics.sh shell_security_scan.sh system_self_heal.sh remote_inspection.sh nginx_build_gc.sh
 )
 CATEGORIES=(
     system network inspect network system system inspect inspect inspect
     inspect inspect inspect system inspect inspect system network system
-    inspect network inspect system network
+    inspect network inspect system network system
 )
 RISKS=(
     change change read read change change read read read read read read change read read change change change
-    read read read read read
+    read read read read read change
 )
 LABELS=(
     '升级 Nginx' '分析重复 DNS' '磁盘空间分析' 'DoH 节点测试'
     '申请/续期证书' '内核参数优化' 'Nginx 访问分析' '高频 IP 分析'
     '安全巡检' '服务器状态报告' '仓库自检' '证书有效期巡检'
     '系统配置备份' '系统健康快照' '平台适配检查' '垃圾缓存清理' '更新 GeoIP 数据库' 'FRP 安装/升级'
-    '性能基准测试' '软路由诊断' 'Shell 安全扫描' '故障自愈助手' '远程巡检中心'
+    '性能基准测试' '软路由诊断' 'Shell 安全扫描' '故障自愈助手' '远程巡检中心' 'Nginx 构建清理'
 )
 
 usage() {
@@ -256,6 +256,7 @@ configure_command() {
             value=$(read_value '格式 (text/json)' text) || return 1
             [[ "$value" == text || "$value" == json ]] || return 2
             if [[ "$value" == json ]]; then CMD+=(--json); fi ;;
+        nginx_build_gc.sh) CMD+=(--plan) ;;
         cleanup_junk.sh)
             value=$(read_value '保留天数' 7) || return 1
             [[ "$value" =~ ^[0-9]+$ ]] || return 2
@@ -303,7 +304,7 @@ run_selected() {
     # Reports with optional webhooks always open in local preview mode.
     if [[ "$mode" == 1 ]]; then
         case "${SCRIPTS[$i]}" in
-            cleanup_junk.sh|system_self_heal.sh) CMD+=(--plan) ;;
+            cleanup_junk.sh|system_self_heal.sh|nginx_build_gc.sh) CMD+=(--plan) ;;
             remote_inspection.sh) CMD+=(--plan) ;;
             search_ip.sh) CMD+=(--no-push) ;;
             server_status_report.sh) CMD+=(--dry-run) ;;
@@ -408,6 +409,7 @@ doctor_groups() {
     # A slash separates interchangeable commands in the same requirement.
     # Only list dependencies exercised by the normal action, not every option.
     case "$2" in
+        nginx_build_gc.sh) printf '%s\n' python3 ;;
         Auto_Upgrade_Nginx.sh) printf '%s\n' systemctl mktemp curl timeout awk grep sort tail id getent find ;;
         kernel_optimization.sh) printf '%s\n' awk sysctl nproc grep sed mktemp uname ;;
         install_cert.sh) printf '%s\n' curl openssl tar sha256sum mktemp awk grep dig/nslookup ;;

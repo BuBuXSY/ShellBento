@@ -53,8 +53,8 @@
 #      x86-64-v2/v3/v4，aarch64 用发行版默认基线，不再默认 -march=native。
 #      native 仍可用 NGINX_MARCH=native 显式打开。
 #      这样二进制不会绑死当前 CPU 型号，换同指令集级别的机器仍能跑。
-#   4. 编译目录仍是“编完即清”，另外新增启动时收割历史残留（默认 2 天前的
-#      nginx-build.*），可按需自行配置 cron 定期清理（仓库未附带独立 cron 脚本）。
+#   4. 本次编译目录仍是“编完即清”；历史目录由 nginx_build_gc.sh 只读列出，
+#      人工确认已停止的构建后另行处置，避免按年龄误删正在编译的目录。
 # ====================================================
 
 set -uo pipefail
@@ -300,23 +300,6 @@ preflight_curve_compat() {
     return 0
 }
 
-# 收割历史残留编译目录。默认只删 2 天前的 nginx-build.*，避免删掉正在进行的编译；
-# 编完即清的即时清理在 cleanup() 里仍然保留。如需独立 cron 定期清理，可自行配置调用本函数的清理逻辑。
-prune_stale_build_dirs() {
-    local root="${1:-/var/tmp}"
-    local keep_days="${NGINX_BUILD_KEEP_DAYS:-2}"
-    local d n=0 freed=0
-    while IFS= read -r d; do
-        [[ -z "$d" ]] && continue
-        freed=$((freed + $(du -sk "$d" 2>/dev/null | awk '{print $1}')))
-        rm -rf -- "$d" && n=$((n+1))
-    done < <(find "$root" -maxdepth 1 -mindepth 1 -type d -name 'nginx-build.*' \
-                -mtime +"$keep_days" 2>/dev/null)
-    if [[ "$n" -gt 0 ]]; then
-        print_msg INFO "已收割 ${n} 个残留编译目录（${keep_days} 天前，释放约 $((freed/1024))MB）"
-    fi
-}
-
 select_build_root() {
     # 注意：/var/tmp 会被 systemd-tmpfiles 定期清理（默认 30 天），
     #       想要可复现的构建产物请用 NGINX_BUILD_ROOT 指到持久目录。
@@ -387,7 +370,7 @@ preflight() {
     chmod 0700 "$BUILD_DIR" \
         || { print_msg ERROR "无法设置临时编译目录权限: $BUILD_DIR"; exit 1; }
     print_msg INFO "编译目录: ${BUILD_DIR}（可用 ${free_mb}MB）"
-    prune_stale_build_dirs "$selected"
+    print_msg INFO "历史编译目录请使用 nginx_build_gc.sh --plan 检查（不会自动删除）"
 
     # 内核版本检查（kTLS 需要 4.17+）
     local kver

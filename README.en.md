@@ -2,10 +2,10 @@
 
 **One toolbox, served for your system.** 🩺 Check first, 👀 preview changes, and 🛡️ keep a rollback path where supported.
 
-> 🎯 **In one line**: 25 Shell scripts including the installer for Linux / OpenWrt / macOS ops. Flagships: `kernel_optimization.sh` (BBR / sysctl tuning with `--plan` preview and transactional rollback — no more blind overwrites 🚫) and `Auto_Upgrade_Nginx.sh` (Nginx source builds with official signature verification 🔐 and automatic rollback on failure ↩️). Plus FRP 🚇, SSL certificates 🔒, health checks 🩺, DNS 🧠 and log analysis 📊.
+> 🎯 **In one line**: 26 Shell scripts including the installer for Linux / OpenWrt / macOS ops. Flagships: `kernel_optimization.sh` (BBR / sysctl tuning with `--plan` preview and transactional rollback — no more blind overwrites 🚫) and `Auto_Upgrade_Nginx.sh` (Nginx source builds with official signature verification 🔐 and automatic rollback on failure ↩️). Plus FRP 🚇, SSL certificates 🔒, health checks 🩺, DNS 🧠 and log analysis 📊.
 
 [![ShellBento CI](https://github.com/BuBuXSY/ShellBento/actions/workflows/shell-tools-lint.yml/badge.svg)](https://github.com/BuBuXSY/ShellBento/actions/workflows/shell-tools-lint.yml)
-[![Tools](https://img.shields.io/badge/tools-25-blue.svg)](README.en.md)
+[![Tools](https://img.shields.io/badge/tools-26-blue.svg)](README.en.md)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20OpenWrt-green.svg)](README.en.md)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 
@@ -197,7 +197,7 @@ These tools read only the local files you select. They do not connect over SSH, 
 | ↩️ **Transactional rollback** | Downloads land in isolated temp dirs, staged then atomically swapped; failed Nginx / FRP starts restore the previous binary; kernel tuning writes backups + a runtime recovery script 💾 |
 | 👀 **Dry-run / `--plan` preview** | Write-capable scripts show the plan before touching your system: `kernel_optimization.sh --plan`, `Auto_Upgrade_Nginx.sh --plan`, `cleanup_junk.sh` previews by default 🧹 |
 
-## 🎪 Tool catalog (25 Shell scripts + the PowerShell wizard and extras)
+## 🎪 Tool catalog (26 Shell scripts + the PowerShell wizard and extras)
 
 <details>
 <summary>🧰 Toolbox & self-check (4)</summary>
@@ -213,7 +213,7 @@ These tools read only the local files you select. They do not connect over SSH, 
 </details>
 
 <details>
-<summary>🔧 Write-capable ops (root, 6)</summary>
+<summary>🔧 Write-capable ops (root, 7)</summary>
 
 | 🔧 File | 🎯 Purpose | ⚠️ Notes |
 | --- | --- | --- |
@@ -223,8 +223,15 @@ These tools read only the local files you select. They do not connect over SSH, 
 | `update_frp.sh` | 🚇 Install, update, uninstall FRP | OpenWrt / Linux; first install does not auto-start |
 | `update_Country.sh` | 🌏 Update GeoIP Country.mmdb | Conditional download; atomic swap |
 | `cleanup_junk.sh` | 🧹 Junk & cache cleanup | Preview by default; age/size based |
+| `nginx_build_gc.sh` | 🧹 Nginx artifact inventory and cleanup | Linux + Python 3; preview by default; explicit interactive `--apply` removes only eligible known logs/backups; build directories are manual review only |
 
 </details>
+
+### 🧹 Safe Nginx artifact cleanup
+
+Preview with `./shell_tools.sh --run nginx_build_gc.sh -- --plan` (`--dry-run` is an alias). Historical build directories are report-only: age cannot prove a build is inactive. The installer no longer automatically deletes other historical workspaces. When no install/upgrade is running, Linux root may invoke `sudo ./nginx_build_gc.sh --apply`, inspect the plan and type DELETE. Only known generated old log/backup filenames are eligible; symlinks, hardlinks, non-root files and untrusted parent directories are refused. It preserves at least the latest three backups per class, manifests and systemd service backups. Defaults: logs 30 days, backups 90 days, build review 1 day.
+
+Use `NGINX_GC_BUILD_ROOT` to specify a build root (default /var/tmp and /tmp), and `NGINX_GC_BUILD_DAYS`, `NGINX_GC_LOG_DAYS`, `NGINX_GC_BACKUP_DAYS`, `NGINX_GC_BACKUP_KEEP` to configure retention. Previous no-argument invocations removed files; now they only report candidates. No cron registration or service restart.
 
 <details>
 <summary>🩺 Read-only inspection & diagnostics (8)</summary>

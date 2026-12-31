@@ -5,7 +5,7 @@
 > **一句话定位**：ShellBento 把系统巡检、Nginx、证书、FRP、DNS 与日志分析放进同一个工具台。Linux、macOS、OpenWrt 和 WSL 按平台启用；涉及系统改动，请先看工具的预览与备份说明。
 
 [![ShellBento CI](https://github.com/BuBuXSY/ShellBento/actions/workflows/shell-tools-lint.yml/badge.svg)](https://github.com/BuBuXSY/ShellBento/actions/workflows/shell-tools-lint.yml)
-[![Tools](https://img.shields.io/badge/工具数量-25-blue.svg)](README.md)
+[![Tools](https://img.shields.io/badge/工具数量-26-blue.svg)](README.md)
 [![Platform](https://img.shields.io/badge/平台-Linux%20%7C%20macOS%20%7C%20OpenWrt-green.svg)](README.md)
 [![License](https://img.shields.io/badge/许可证-MIT-orange.svg)](LICENSE)
 [![Security Policy](https://img.shields.io/badge/security-policy-brightgreen.svg)](SECURITY.md)
@@ -199,7 +199,7 @@ python3 lib/fleet_schedule.py --config "$HOME/.config/shellbento/fleet-schedule.
 | ↩️ **事务回滚** | 下载进独立临时目录、暂存后原子替换；Nginx / FRP 启动失败恢复升级前二进制；内核调优生成备份与运行时恢复脚本 |
 | 👀 **dry-run / `--plan` 预览** | 提供预览的写入类脚本包括：`kernel_optimization.sh --plan`、`Auto_Upgrade_Nginx.sh --plan`、`cleanup_junk.sh` 默认只预览不删文件 |
 
-## 🎪 工具总览（25 个 Shell 脚本 + PowerShell 向导与附赠文件）
+## 🎪 工具总览（26 个 Shell 脚本 + PowerShell 向导与附赠文件）
 
 <details>
 <summary>🧰 安装、工具台与自检（5）</summary>
@@ -207,7 +207,7 @@ python3 lib/fleet_schedule.py --config "$HOME/.config/shellbento/fleet-schedule.
 | 文件 | 用途 | 运行特性 |
 | --- | --- | --- |
 | `install.sh` | 🍱 用户目录安装入口 | 默认只预览；`--apply` 才检出仓库 |
-| `shell_tools.sh` | 统一交互式工具台 | 自动识别平台；最多 23 个注册工具、健康仪表盘、修改确认 |
+| `shell_tools.sh` | 统一交互式工具台 | 自动识别平台；最多 24 个注册工具、健康仪表盘、修改确认 |
 | `shell_tools_lint.sh` | 仓库脚本自检 | ShellCheck + userscript 冒烟测试 |
 | `platform_check.sh` | 平台适配检查 | 识别 Linux / macOS / OpenWrt、包管理器与服务管理器 |
 | `shell_security_scan.sh` | Shell 安全扫描 | 只读；危险模式提示 |
@@ -215,7 +215,7 @@ python3 lib/fleet_schedule.py --config "$HOME/.config/shellbento/fleet-schedule.
 </details>
 
 <details>
-<summary>🔧 可写入的运维操作（6）</summary>
+<summary>🔧 可写入的运维操作（7）</summary>
 
 | 文件 | 用途 | 运行特性 |
 | --- | --- | --- |
@@ -225,8 +225,15 @@ python3 lib/fleet_schedule.py --config "$HOME/.config/shellbento/fleet-schedule.
 | `update_frp.sh` | 安装、更新、卸载 FRP | OpenWrt / Linux；首装不启动 |
 | `update_Country.sh` | 更新 GeoIP Country.mmdb | 条件下载；原子替换 |
 | `cleanup_junk.sh` | 垃圾缓存清理 | 默认预览；按天数/大小清理；交互写入或移除 cron |
+| `nginx_build_gc.sh` | 🧹 Nginx 构建残留盘点与清理 | Linux + Python 3；默认 `--plan`；手动 `--apply` 仅删除符合保留规则的已知日志/备份文件，编译目录只提示人工核查 |
 
 </details>
+
+### 🧹 Nginx 构建残留安全清理
+
+默认只读：`./shell_tools.sh --run nginx_build_gc.sh -- --plan`（兼容 `--dry-run`）。历史构建目录仅列出，不能用目录年龄判断构建已停止；安装脚本也不再自动删除其他历史编译目录。无 Nginx 安装或升级任务运行时，Linux root 可交互运行 `sudo ./nginx_build_gc.sh --apply`，核对清单并输入 DELETE；只清理匹配固定生成文件名的过期日志和备份，拒绝符号链接、硬链接、非 root 文件或不可信目录。每类保留至少最新 3 份，默认日志 30 天、备份 90 天，构建目录 1 天；构建清单和 systemd 服务备份不删除。
+
+`NGINX_GC_BUILD_ROOT` 可指定构建目录根（默认 /var/tmp 和 /tmp），`NGINX_GC_BUILD_DAYS`、`NGINX_GC_LOG_DAYS`、`NGINX_GC_BACKUP_DAYS`、`NGINX_GC_BACKUP_KEEP` 配置保留规则。旧版无参数会删除文件；现在默认预览，定时执行也不会自动删除。不新增 cron，不重启任何服务。
 
 <details>
 <summary>🩺 只读巡检与诊断（8）</summary>
